@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Echo</title>
+<style>
+body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:48px 24px}
+h1{font-size:2rem;margin:0 0 8px}
+.desc{color:#9da7b3;font-size:1.1rem;margin:0 0 8px}
+.forknote{background:#1c2129;border:1px solid #30363d;border-radius:8px;padding:10px 14px;color:#9da7b3;font-size:.9rem;margin:16px 0}
+.forknote a{color:#6ea8fe}
+article{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:24px 28px;margin-top:20px}
+article h1,article h2,article h3{margin-top:1.2em}
+article a{color:#6ea8fe}
+article img{max-width:100%}
+article pre{background:#0d1117;padding:12px;border-radius:8px;overflow-x:auto}
+article code{background:#1c2129;padding:2px 6px;border-radius:4px;font-size:.9em}
+article pre code{background:none;padding:0}
+footer{margin-top:28px;font-size:.95rem}
+footer a{color:#6ea8fe;text-decoration:none;border:1px solid #30363d;border-radius:8px;padding:10px 16px;display:inline-block}
+</style></head><body><main>
+<h1>Echo</h1>
+<p class="desc">A chat application that needs no account, no network no server just a device.</p>
+<div class="forknote">This is a fork of <a href="https://github.com/damnbadcoder/Echo">damnbadcoder/Echo</a>, kept for reference and contributions. It is not an original project.</div>
+<article><h1>Echo</h1>
+<p>Echo is a decentralized, off-grid peer-to-peer messaging application for Android. It operates directly device-to-device over Bluetooth Low Energy (BLE) without internet access, cellular networks, Wi-Fi infrastructure, or centralized servers.</p>
+<hr>
+<h2>Current Features</h2>
+<ul>
+<li><strong>Off-Grid BLE Transport:</strong> Communicates directly between Android devices using custom GATT server and client native modules.</li>
+<li><strong>Real-Time Peer Discovery:</strong> Scans and lists nearby Echo nodes with signal strength (RSSI) indicators:
+<ul>
+<li>Strong (&gt;= -60 dBm)</li>
+<li>Good (&gt;= -75 dBm)</li>
+<li>Fair (&gt;= -90 dBm)</li>
+<li>Weak (&lt; -90 dBm)</li>
+</ul>
+</li>
+<li><strong>Channels &amp; Direct Messages:</strong>
+<ul>
+<li>Default global broadcast room (<code class="notranslate">global_mesh_room</code>).</li>
+<li>Custom topic channels (such as <code class="notranslate">#general</code> or <code class="notranslate">#rescue</code>).</li>
+<li>Direct 1-on-1 private messaging to discovered peer nodes.</li>
+</ul>
+</li>
+<li><strong>Cryptographic Identities:</strong> On-device identity generation using Ed25519 and X25519 keypairs, persisted locally in secure hardware storage via Expo SecureStore.</li>
+<li><strong>Packet Framing &amp; Chunking:</strong> Custom binary wire protocol framing with automated chunking and reassembly to reliably transmit payloads across BLE MTU limits.</li>
+<li><strong>Local Persistence:</strong> Encrypted local message and room history stored on-device using SQLite (<code class="notranslate">expo-sqlite</code>).</li>
+<li><strong>Anti-Tracking Advertising Tags:</strong> Rotates advertising tags to prevent persistent physical hardware tracking.</li>
+</ul>
+<hr>
+<h2>System Requirements</h2>
+<ul>
+<li><strong>Target OS:</strong> Android 8.0 (API level 26) through Android 13+ (API level 33+)</li>
+<li><strong>Hardware:</strong> Bluetooth 4.2+ with BLE Peripheral and Central support</li>
+<li><strong>Development Environment:</strong>
+<ul>
+<li>Node.js: v18.0.0 or higher</li>
+<li>Java Development Kit: OpenJDK 17</li>
+<li>Android SDK: Platform API 34 or 35, Build-Tools 35.0.0+</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2>Environment Setup by Operating System</h2>
+<h3>Linux (Ubuntu / Debian)</h3>
+<ol>
+<li>
+<p>Update packages and install OpenJDK 17 and dependencies:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">sudo apt update
+sudo apt install -y openjdk-17-jdk git curl unzip</pre></div>
+</li>
+<li>
+<p>Install Node.js (LTS):</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">curl -fsSL https://deb.nodesource.com/setup_20.x <span class="pl-k">|</span> sudo -E bash -
+sudo apt install -y nodejs</pre></div>
+</li>
+<li>
+<p>Install Android Command Line Tools or Android Studio:<br>
+Download Android Studio from the official website or install the command line tools.<br>
+Export the environment variables in your <code class="notranslate">~/.bashrc</code> or <code class="notranslate">~/.zshrc</code>:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate"><span class="pl-k">export</span> ANDROID_HOME=<span class="pl-smi">$HOME</span>/Android/Sdk
+<span class="pl-k">export</span> PATH=<span class="pl-smi">$PATH</span>:<span class="pl-smi">$ANDROID_HOME</span>/emulator
+<span class="pl-k">export</span> PATH=<span class="pl-smi">$PATH</span>:<span class="pl-smi">$ANDROID_HOME</span>/platform-tools
+<span class="pl-k">export</span> PATH=<span class="pl-smi">$PATH</span>:<span class="pl-smi">$ANDROID_HOME</span>/cmdline-tools/latest/bin</pre></div>
+<p>Apply changes:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate"><span class="pl-c1">source</span> <span class="pl-k">~</span>/.bashrc</pre></div>
+</li>
+</ol>
+<h3>Linux (Arch Linux)</h3>
+<ol>
+<li>
+<p>Install JDK 17, Node.js, and Android platform tools:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">sudo pacman -S jdk17-openjdk nodejs npm android-tools</pre></div>
+</li>
+<li>
+<p>Set default Java version:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">sudo archlinux-java <span class="pl-c1">set</span> java-17-openjdk</pre></div>
+</li>
+<li>
+<p>Configure environment variables in <code class="notranslate">~/.bashrc</code> or <code class="notranslate">~/.zshrc</code>:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate"><span class="pl-k">export</span> ANDROID_HOME=<span class="pl-smi">$HOME</span>/Android/Sdk
+<span class="pl-k">export</span> PATH=<span class="pl-smi">$PATH</span>:<span class="pl-smi">$ANDROID_HOME</span>/platform-tools:<span class="pl-smi">$ANDROID_HOME</span>/cmdline-tools/latest/bin</pre></div>
+</li>
+</ol>
+<h3>macOS</h3>
+<ol>
+<li>
+<p>Install Homebrew if not already installed, then install OpenJDK 17 and Node.js:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">brew install openjdk@17 node android-platform-tools</pre></div>
+</li>
+<li>
+<p>Symlink OpenJDK for the system Java wrapper:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">sudo ln -sfn <span class="pl-s"><span class="pl-pds">$(</span>brew --prefix<span class="pl-pds">)</span></span>/opt/openjdk@17/libexec/openjdk.jdk /Library/Java/JavaVirtualMachines/openjdk-17.jdk</pre></div>
+</li>
+<li>
+<p>Install Android Studio via Homebrew or manually:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">brew install --cask android-studio</pre></div>
+</li>
+<li>
+<p>Configure environment variables in <code class="notranslate">~/.zshrc</code>:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate"><span class="pl-k">export</span> JAVA_HOME=<span class="pl-s"><span class="pl-pds">$(</span>/usr/libexec/java_home -v 17<span class="pl-pds">)</span></span>
+<span class="pl-k">export</span> ANDROID_HOME=<span class="pl-smi">$HOME</span>/Library/Android/sdk
+<span class="pl-k">export</span> PATH=<span class="pl-smi">$PATH</span>:<span class="pl-smi">$ANDROID_HOME</span>/emulator
+<span class="pl-k">export</span> PATH=<span class="pl-smi">$PATH</span>:<span class="pl-smi">$ANDROID_HOME</span>/platform-tools
+<span class="pl-k">export</span> PATH=<span class="pl-smi">$PATH</span>:<span class="pl-smi">$ANDROID_HOME</span>/cmdline-tools/latest/bin</pre></div>
+<p>Apply changes:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate"><span class="pl-c1">source</span> <span class="pl-k">~</span>/.zshrc</pre></div>
+</li>
+</ol>
+<h3>Windows</h3>
+<ol>
+<li>
+<p>Install OpenJDK 17, Node.js LTS, and Android Studio using Windows Package Manager (<code class="notranslate">winget</code> in PowerShell as Administrator):</p>
+<div class="highlight highlight-source-powershell"><pre class="notranslate">winget install Microsoft.OpenJDK.<span class="pl-c1">17</span>
+winget install OpenJS.NodeJS.LTS
+winget install Google.AndroidStudio</pre></div>
+</li>
+<li>
+<p>Configure System Environment Variables:</p>
+<ul>
+<li>Set <code class="notranslate">JAVA_HOME</code> to your JDK directory (typically <code class="notranslate">C:\Program Files\Microsoft\jdk-17...</code>).</li>
+<li>Set <code class="notranslate">ANDROID_HOME</code> to <code class="notranslate">C:\Users\&lt;YourUsername&gt;\AppData\Local\Android\Sdk</code>.</li>
+<li>Add the following paths to your system <code class="notranslate">Path</code> variable:
+<ul>
+<li><code class="notranslate">%ANDROID_HOME%\platform-tools</code></li>
+<li><code class="notranslate">%ANDROID_HOME%\cmdline-tools\latest\bin</code></li>
+<li><code class="notranslate">%JAVA_HOME%\bin</code></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p>Open a new PowerShell terminal to verify:</p>
+<div class="highlight highlight-source-powershell"><pre class="notranslate">java <span class="pl-k">-</span>version
+node <span class="pl-k">-</span>v
+adb <span class="pl-k">--</span>version</pre></div>
+</li>
+</ol>
+<hr>
+<h2>Build and Run Instructions</h2>
+<h3>1. Clone and Install Dependencies</h3>
+<div class="highlight highlight-source-shell"><pre class="notranslate">git clone https://github.com/damnbadcoder/Echo.git
+<span class="pl-c1">cd</span> Echo
+npm install</pre></div>
+<h3>2. Run Automated Tests</h3>
+<p>Run the test suite to verify cryptographic operations, binary wire protocol framing, chunking pipelines, and dispatcher queues:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npx vitest run</pre></div>
+<h3>3. Start Development Server</h3>
+<p>To start Metro and the Expo development server:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npx expo start</pre></div>
+<p>To run directly on a connected Android device with development client:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npx expo run:android</pre></div>
+<p>For frontend layout and styling inspection in a browser:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npx expo start --web</pre></div>
+<p>A lightweight web fallback (<code class="notranslate">store.web.ts</code>) is provided solely for browser UI previewing. Full BLE mesh routing requires an Android device.</p>
+<h3>4. Build Standalone Android APK</h3>
+<h4>Linux / macOS</h4>
+<div class="highlight highlight-source-shell"><pre class="notranslate"><span class="pl-c1">cd</span> android
+./gradlew assembleRelease
+<span class="pl-c1">cd</span> ..</pre></div>
+<h4>Windows (PowerShell / Command Prompt)</h4>
+<div class="highlight highlight-source-powershell"><pre class="notranslate">cd android
+.\<span class="pl-c1">gradlew.bat</span> assembleRelease
+cd ..</pre></div>
+<p>The compiled release APK will be generated at:</p>
+<pre lang="text" class="notranslate"><code class="notranslate">android/app/build/outputs/apk/release/app-release.apk
+</code></pre>
+<p>To build a debug APK instead, replace <code class="notranslate">assembleRelease</code> with <code class="notranslate">assembleDebug</code>.</p>
+<h3>5. Install APK via ADB</h3>
+<p>Ensure your Android device is connected via USB and recognized:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">adb devices</pre></div>
+<p>Install the APK:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">adb install -r android/app/build/outputs/apk/release/app-release.apk</pre></div>
+<hr>
+<h2>Sideloading, Play Protect, and Developer Setup</h2>
+<h3>1. Enabling Developer Mode and USB Debugging</h3>
+<p>To install the APK directly from your computer over USB, your phone must have Developer Mode and USB Debugging enabled:</p>
+<ol>
+<li>Open <strong>Settings</strong> on your Android device.</li>
+<li>Navigate to <strong>About Phone</strong> (or <strong>Software Information</strong> on Samsung devices).</li>
+<li>Tap <strong>Build Number</strong> repeatedly seven (7) times until a prompt announces "You are now a developer!".</li>
+<li>Go back to <strong>Settings</strong> -&gt; <strong>System</strong> -&gt; <strong>Developer Options</strong> (or <strong>Additional Settings</strong> on Xiaomi/MIUI).</li>
+<li>Toggle <strong>USB Debugging</strong> to ON.</li>
+<li>Connect the phone to your computer with a USB cable.</li>
+<li>When the prompt <strong>"Allow USB debugging?"</strong> appears on your device screen, check <strong>"Always allow from this computer"</strong> and tap <strong>Allow</strong>.</li>
+</ol>
+<h3>2. Resolving Google Play Protect Warnings</h3>
+<p>Because Echo is built locally or downloaded outside of the Google Play Store, it is signed with a local/custom certificate. Google Play Protect will flag sideloaded APKs with a security warning.</p>
+<h4>Common Play Protect Scenarios and Solutions:</h4>
+<ul>
+<li><strong>"Unrecognized App / Blocked by Play Protect" dialog during manual install:</strong>
+<ul>
+<li>Tap <strong>More details</strong> (small text below the warning).</li>
+<li>Tap <strong>Install anyway (unsafe)</strong> to proceed with the installation.</li>
+</ul>
+</li>
+<li><strong>Installation completely blocked by OS:</strong>
+<ul>
+<li>Open the <strong>Google Play Store</strong> app.</li>
+<li>Tap your profile icon in the top right corner.</li>
+<li>Tap <strong>Play Protect</strong> -&gt; tap the <strong>Settings icon</strong> (gear in the top right).</li>
+<li>Temporarily toggle off <strong>Scan apps with Play Protect</strong>.</li>
+<li>Re-install the APK, then re-enable the setting if desired.</li>
+</ul>
+</li>
+<li><strong>ADB install blocked by Play Protect prompt:</strong>
+<ul>
+<li>When running <code class="notranslate">adb install</code>, check your device screen. Play Protect may show a prompt asking whether to allow the installation from an unknown source. Tap <strong>Install</strong> or <strong>Allow</strong>.</li>
+</ul>
+</li>
+</ul>
+<h3>3. Permissions and OEM Background Restrictions</h3>
+<p>For Echo to function properly off-grid, the following device settings must be configured:</p>
+<ul>
+<li><strong>Bluetooth and Nearby Devices Permissions:</strong>
+<ul>
+<li>On Android 12 and 13+ (API 31+), Echo prompts for <code class="notranslate">BLUETOOTH_SCAN</code>, <code class="notranslate">BLUETOOTH_CONNECT</code>, and <code class="notranslate">BLUETOOTH_ADVERTISE</code>. These must be set to "Allow".</li>
+</ul>
+</li>
+<li><strong>Location Services (GPS Toggle):</strong>
+<ul>
+<li>On Android 8.0 through Android 11, the Android OS requires system Location Services (GPS) to be switched <strong>ON</strong> in the notification quick settings panel in order to discover BLE advertisements, even though Echo does not access or store geographical GPS coordinates.</li>
+</ul>
+</li>
+<li><strong>Battery Optimization and Background Killing:</strong>
+<ul>
+<li>Aggressive battery managers on devices manufactured by Xiaomi (MIUI/HyperOS), Samsung (OneUI), Huawei, and OnePlus (OxygenOS) terminate background BLE GATT connections.</li>
+<li>Navigate to <strong>Settings</strong> -&gt; <strong>Apps</strong> -&gt; <strong>Echo</strong> -&gt; <strong>Battery</strong> and select <strong>Unrestricted</strong> (or "Don't optimize") to maintain continuous mesh node listening.</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2>Repository Structure</h2>
+<pre lang="text" class="notranslate"><code class="notranslate">Echo/
+├── android/                  # Native Android project configuration and Gradle scripts
+├── assets/                   # App icons, splash graphics, and tab drawables
+├── modules/
+│   └── ble-mesh/             # Native Android BLE GATT server and central manager module
+├── src/
+│   ├── app/
+│   │   ├── _layout.tsx       # Root layout, theme setup, and permission gateway
+│   │   ├── index.tsx         # Node discovery, RSSI signal display, and channel navigation
+│   │   └── chat.tsx          # Real-time chat screen, message feed, and room controller
+│   ├── components/
+│   │   ├── RadioAccessGate.tsx # Runtime Bluetooth and Location permission controller
+│   │   ├── animated-icon.tsx   # Startup splash animation overlay
+│   │   └── app-tabs.tsx        # Bottom tab navigation bar
+│   └── lib/
+│       ├── MeshService.ts    # BLE lifecycle manager, GATT routing, and packet scheduler
+│       ├── protocol.ts       # Binary wire protocol framing and serialization
+│       ├── chunker.ts        # MTU packet chunker and reassembly buffer
+│       ├── crypto-core.ts    # Ed25519, X25519, and XChaCha20-Poly1305 cryptographic engine
+│       ├── store.ts          # SQLite message history and SecureStore identity persistence
+│       ├── store.web.ts      # Web storage fallback for browser UI preview
+│       ├── dispatcher.ts     # Internal packet event dispatcher
+│       └── tag-manager.ts    # Anti-tracking rotating advertisement tag generator
+├── package.json              # Project dependencies and operational scripts
+└── tsconfig.json             # TypeScript compiler configuration
+</code></pre>
+<hr>
+<h2>License</h2>
+<p>This project is licensed under the MIT License. See the <a href="LICENSE">LICENSE</a> file for details.</p></article>
+<footer><a href="https://github.com/ZiadtahaM/Echo">View on GitHub</a></footer>
+</main></body></html>
